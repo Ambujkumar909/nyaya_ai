@@ -133,7 +133,7 @@ export interface Audit {
   title: string;
   module: "dataset" | "model" | "mitigation";
   status: AuditStatus;
-  sourceRef: { kind: "csv"; gcsPath: string } | { kind: "bigquery"; tableRef: string } | { kind: "endpoint"; url: string };
+  sourceRef: { kind: "csv"; localPath: string; originalName: string } | { kind: "endpoint"; url: string };
   schema?: DatasetSchema;
   detectedAttributes?: DetectedAttribute[];
   confirmedAttributes?: ConfirmedAttribute[];

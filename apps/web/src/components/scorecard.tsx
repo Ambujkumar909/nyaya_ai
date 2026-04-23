@@ -108,9 +108,12 @@ function DiBar({ di }: { di: number }) {
 export function IntersectionalHeatmap({ report }: Props) {
   if (!report.intersectional) return null;
   const { axes, cells } = report.intersectional;
-  const xs = Array.from(new Set(cells.map((c) => String(c.groups[axes[0]])))).sort();
-  const ys = axes[1] ? Array.from(new Set(cells.map((c) => String(c.groups[axes[1]])))).sort() : [""];
-  const lookup = new Map(cells.map((c) => [`${c.groups[axes[0]]}|${axes[1] ? c.groups[axes[1]] : ""}`, c]));
+  const ax0 = axes[0];
+  const ax1 = axes[1];
+  if (!ax0) return null;
+  const xs = Array.from(new Set(cells.map((c) => String(c.groups[ax0])))).sort();
+  const ys = ax1 ? Array.from(new Set(cells.map((c) => String(c.groups[ax1])))).sort() : [""];
+  const lookup = new Map(cells.map((c) => [`${c.groups[ax0]}|${ax1 ? c.groups[ax1] : ""}`, c]));
 
   return (
     <Card>

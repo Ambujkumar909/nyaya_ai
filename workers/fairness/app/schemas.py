@@ -18,7 +18,7 @@ class ProtectedAttributeSpec(BaseModel):
 
 
 class MetricsRequest(BaseModel):
-    dataset_ref: str = Field(..., description="gs:// path or local path to CSV / parquet")
+    dataset_ref: str = Field(..., description="Local path or http(s):// URL to CSV / parquet")
     target_column: str
     positive_label: str | int | float | bool
     protected_attributes: list[ProtectedAttributeSpec]

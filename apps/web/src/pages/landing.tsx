@@ -32,7 +32,7 @@ function Hero() {
           className="inline-flex items-center gap-2 rounded-full border border-border-strong bg-bg-elevated/60 px-3 py-1 text-xs text-fg-muted backdrop-blur-md"
         >
           <Sparkles className="h-3.5 w-3.5 text-primary" />
-          Google Solution Challenge 2026 · built on Gemini 2.5 + Vertex AI
+          Google Solution Challenge 2026 · built on Gemini 2.5 + Firebase
         </motion.div>
 
         <motion.h1
@@ -97,12 +97,12 @@ function Stat({ label, value, suffix = "" }: { label: string; value: number; suf
 function TrustStrip() {
   const items = [
     "Firebase Auth",
-    "Vertex AI Gemini 2.5",
-    "Cloud Run",
-    "BigQuery",
+    "Firestore",
+    "Gemini 2.5 Pro",
+    "LangGraph",
     "AIF360",
     "Fairlearn",
-    "LangGraph",
+    "Vite + React",
   ];
   return (
     <section className="border-y border-border bg-bg-elevated/40">
@@ -120,7 +120,7 @@ function Features() {
     {
       icon: ScanSearch,
       title: "Dataset Auditor",
-      body: "CSV or BigQuery. Auto-detects caste, religion, pincode-as-proxy. Scorecard with an intersectional heatmap you can feel in your gut.",
+      body: "Upload a CSV. We auto-detect caste, religion, pincode-as-proxy. You get a scorecard with an intersectional heatmap you can feel in your gut.",
     },
     {
       icon: Shield,

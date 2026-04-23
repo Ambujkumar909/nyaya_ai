@@ -7,6 +7,7 @@ const Landing = lazy(() => import("./pages/landing"));
 const Dashboard = lazy(() => import("./pages/dashboard"));
 const NewAudit = lazy(() => import("./pages/new-audit"));
 const AuditDetail = lazy(() => import("./pages/audit-detail"));
+const SignIn = lazy(() => import("./pages/signin"));
 
 const qc = new QueryClient({
   defaultOptions: { queries: { staleTime: 30_000, refetchOnWindowFocus: false } },
@@ -21,6 +22,7 @@ export default function App() {
           <Routes>
             <Route path="/" element={<Landing />} />
             <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/signin" element={<SignIn />} />
             <Route path="/audits/new" element={<NewAudit />} />
             <Route path="/audits/:workspaceId/:auditId" element={<AuditDetail />} />
           </Routes>

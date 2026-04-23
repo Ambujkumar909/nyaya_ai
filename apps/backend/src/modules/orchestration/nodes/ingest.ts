@@ -1,30 +1,25 @@
-import { Storage } from "@google-cloud/storage";
+import { createReadStream, statSync } from "node:fs";
 import { parse } from "csv-parse/sync";
 import type { ColumnSchema, DatasetSchema } from "@nyaya/shared-types";
 import type { AuditState } from "../state.js";
-import { config } from "../../../config.js";
 import { logger } from "../../../lib/logger.js";
 
-const storage = new Storage({ projectId: config.GCP_PROJECT_ID });
+const SNIFF_BYTES = 2_000_000;
 
 export async function ingestNode(state: AuditState): Promise<Partial<AuditState>> {
   const { sourceRef } = state;
   logger.info({ auditId: state.auditId, kind: sourceRef.kind }, "node:ingest");
 
   if (sourceRef.kind === "csv") {
-    return { schema: await sniffCsv(sourceRef.gcsPath) };
-  }
-  if (sourceRef.kind === "bigquery") {
-    return { schema: await sniffBigQuery(sourceRef.tableRef) };
+    const localPath = (sourceRef as { kind: "csv"; localPath: string }).localPath;
+    return { schema: await sniffCsv(localPath) };
   }
   return { schema: { rowCount: 0, columns: [] } };
 }
 
-async function sniffCsv(gcsPath: string): Promise<DatasetSchema> {
-  const [bucket, ...keyParts] = gcsPath.replace(/^gs:\/\//, "").split("/");
-  const file = storage.bucket(bucket!).file(keyParts.join("/"));
-  // Pull the first ~2 MB to infer schema without loading the whole file.
-  const [buf] = await file.download({ start: 0, end: 2_000_000 });
+async function sniffCsv(localPath: string): Promise<DatasetSchema> {
+  const totalBytes = statSync(localPath).size;
+  const buf = await readChunk(localPath, Math.min(SNIFF_BYTES, totalBytes));
   const rows = parse(buf.toString("utf8"), {
     columns: true,
     skip_empty_lines: true,
@@ -32,22 +27,31 @@ async function sniffCsv(gcsPath: string): Promise<DatasetSchema> {
     to: 5_000,
   }) as Record<string, string>[];
   const headers = Object.keys(rows[0] ?? {});
-  const [meta] = await file.getMetadata();
-  // Rough row estimate = totalBytes / avgRowBytes from sample
   const avgRowBytes = buf.length / Math.max(rows.length, 1);
-  const estimatedRows = meta.size ? Math.max(rows.length, Math.floor(Number(meta.size) / avgRowBytes)) : rows.length;
+  const estimatedRows = totalBytes
+    ? Math.max(rows.length, Math.floor(totalBytes / avgRowBytes))
+    : rows.length;
 
   const columns: ColumnSchema[] = headers.map((h) => profileColumn(h, rows));
   return { rowCount: estimatedRows, columns };
 }
 
-async function sniffBigQuery(tableRef: string): Promise<DatasetSchema> {
-  // Thin stub — real impl queries INFORMATION_SCHEMA.COLUMNS + COUNT(*).
-  return { rowCount: 0, columns: [] as ColumnSchema[] };
+function readChunk(path: string, bytes: number): Promise<Buffer> {
+  return new Promise((resolve, reject) => {
+    const stream = createReadStream(path, { start: 0, end: bytes - 1 });
+    const chunks: Buffer[] = [];
+    stream.on("data", (c: Buffer | string) => {
+      chunks.push(Buffer.isBuffer(c) ? c : Buffer.from(c));
+    });
+    stream.on("end", () => resolve(Buffer.concat(chunks)));
+    stream.on("error", reject);
+  });
 }
 
 function profileColumn(name: string, rows: Record<string, string>[]): ColumnSchema {
-  const values = rows.map((r) => r[name]).filter((v) => v !== undefined && v !== "");
+  const values = rows
+    .map((r) => r[name])
+    .filter((v): v is string => v !== undefined && v !== "");
   const unique = new Set(values);
   const numeric = values.every((v) => !isNaN(Number(v)) && v.trim() !== "");
   const dtype: ColumnSchema["dtype"] =

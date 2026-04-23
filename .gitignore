@@ -37,3 +37,4 @@ firebase-debug.log
 # secrets
 serviceAccount.json
 gcloud-key.json
+.claude/

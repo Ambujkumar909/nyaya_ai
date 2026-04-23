@@ -10,13 +10,13 @@ export async function fairnessMetricsNode(state: AuditState): Promise<Partial<Au
     return { error: { code: "NO_ATTRS", message: "no confirmed attributes", node: "fairness_metrics" } };
   }
   if (state.sourceRef.kind !== "csv") {
-    return {}; // BigQuery / endpoint flows handled separately
+    return {}; // endpoint flow handled separately
   }
   logger.info({ auditId: state.auditId }, "node:fairness_metrics");
 
   const axes = state.confirmedAttributes.map((a) => a.column);
   const report = await computeMetrics({
-    datasetRef: state.sourceRef.gcsPath,
+    datasetRef: state.sourceRef.localPath,
     targetColumn: inferTarget(state),
     positiveLabel: inferPositiveLabel(state),
     protectedAttributes: state.confirmedAttributes.map((a) => ({

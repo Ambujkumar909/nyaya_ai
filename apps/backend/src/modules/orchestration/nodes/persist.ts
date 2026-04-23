@@ -1,5 +1,5 @@
 import type { AuditState } from "../state.js";
-import { firestore } from "../../firestore/admin.js";
+import { firestore } from "../../firebase/admin.js";
 
 export async function persistNode(state: AuditState): Promise<Partial<AuditState>> {
   const ref = firestore

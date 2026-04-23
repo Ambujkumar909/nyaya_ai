@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
-import { auth } from "../firestore/admin.js";
+import { auth } from "../firebase/admin.js";
 import { AuthError } from "../../lib/errors.js";
 
 declare global {
@@ -19,7 +19,7 @@ export async function requireAuth(req: Request, _res: Response, next: NextFuncti
     const decoded = await auth.verifyIdToken(token);
     req.user = { uid: decoded.uid, email: decoded.email };
     next();
-  } catch (e) {
+  } catch {
     next(new AuthError("Invalid token"));
   }
 }

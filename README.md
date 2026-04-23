@@ -12,7 +12,8 @@
 <p>
   <img alt="License" src="https://img.shields.io/badge/license-Apache--2.0-F59E0B?style=flat-square" />
   <img alt="Stack" src="https://img.shields.io/badge/stack-React%20·%20Node%20·%20Python-F59E0B?style=flat-square" />
-  <img alt="AI" src="https://img.shields.io/badge/AI-Gemini%202.5%20+%20Vertex-10B981?style=flat-square" />
+  <img alt="AI" src="https://img.shields.io/badge/AI-Gemini%202.5%20·%20AI%20Studio-10B981?style=flat-square" />
+  <img alt="Firebase" src="https://img.shields.io/badge/Firebase-Spark%20(free)-FFCA28?style=flat-square" />
   <img alt="Hackathon" src="https://img.shields.io/badge/Google%20Solution%20Challenge-2026-E11D48?style=flat-square" />
 </p>
 
@@ -74,8 +75,8 @@ On top of AIF360 / Fairlearn:
 │    ├── modules/llm          Gemini router · Pro / Flash / Flash-Lite   │
 │    │                        · retry + fallback on every node           │
 │    ├── modules/fairness     Thin client → Python worker (loopback)     │
-│    ├── modules/storage      GCS + BigQuery                             │
-│    └── modules/firestore    Admin + checkpointer                       │
+│    ├── modules/firebase     Admin SDK · Auth + Firestore + checkpointer│
+│    └── data/uploads/        Local disk (zero cloud-storage billing)    │
 └───────────────────────────────────────────────────────────────────────┘
                                    │  127.0.0.1 · HTTP keep-alive · <2ms
                                    ▼
@@ -88,7 +89,7 @@ On top of AIF360 / Fairlearn:
 └───────────────────────────────────────────────────────────────────────┘
 ```
 
-**Google-only stack.** Firebase Auth · Firestore · Cloud Storage · BigQuery · Vertex AI · Cloud Run · Gemini 2.5 Pro / Flash / Flash-Lite. Zero non-Google models.
+**Zero-billing Google stack.** Firebase Auth (Spark) · Firestore (Spark) · Gemini 2.5 Pro / Flash / Flash-Lite via AI Studio API. No Vertex, no GCS, no BigQuery, no Cloud Run required. Runs entirely on the free tier.
 
 ## Design rules (non-negotiable)
 
@@ -129,14 +130,15 @@ nyaya-ai/
 
 - Node 20+, pnpm 9+
 - Python 3.11
-- gcloud CLI (for deploy)
-- Firebase CLI (for emulators)
+- Firebase project on **Spark (free) plan** — Auth + Firestore enabled
+- Gemini API key from [aistudio.google.com/apikey](https://aistudio.google.com/apikey) (free)
 
 ### Local dev
 
 ```bash
 pnpm install
-cp .env.example .env                  # fill in Firebase + GCP values
+cp .env.example .env                  # fill FIREBASE_PROJECT_ID + GEMINI_API_KEY
+cp apps/web/.env.example apps/web/.env 2>/dev/null || true   # Firebase web SDK config
 
 # One terminal: fairness worker
 cd workers/fairness

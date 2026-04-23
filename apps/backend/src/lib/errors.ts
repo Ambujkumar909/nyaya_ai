@@ -3,7 +3,7 @@ export class AppError extends Error {
     public readonly code: string,
     message: string,
     public readonly status: number = 500,
-    public readonly cause?: unknown,
+    public override readonly cause?: unknown,
   ) {
     super(message);
     this.name = "AppError";

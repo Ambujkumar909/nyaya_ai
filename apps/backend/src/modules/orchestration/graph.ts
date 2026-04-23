@@ -14,7 +14,7 @@ import { proxyDetectionNode } from "./nodes/proxy-detection.js";
 import { rootCauseNode } from "./nodes/root-cause.js";
 import { multilingualReportNode } from "./nodes/multilingual-report.js";
 import { persistNode } from "./nodes/persist.js";
-import { FirestoreCheckpointer } from "../firestore/checkpointer.js";
+import { FirestoreCheckpointer } from "../firebase/checkpointer.js";
 
 const State = Annotation.Root({
   auditId: Annotation<string>(),

@@ -1,36 +1,34 @@
 /**
- * Multi-tier Gemini router. Every call has a primary model, a fallback model,
- * and exponential retry. The math never touches this file — only
- * classification, reasoning, translation, and codegen.
+ * Multi-tier Gemini router. Direct AI Studio API (no Vertex, no GCP billing).
+ * Every call has a primary model, a fallback tier, and exponential retry.
+ * Math never touches this file — only classification, reasoning, translation.
  */
-import { VertexAI } from "@google-cloud/vertexai";
+import { GoogleGenerativeAI, type GenerativeModel } from "@google/generative-ai";
 import { config } from "../../config.js";
 import { logger } from "../../lib/logger.js";
 import { UpstreamError } from "../../lib/errors.js";
 
 export type Tier = "pro" | "flash" | "flash-lite";
 
-const vertex = new VertexAI({ project: config.GCP_PROJECT_ID, location: config.VERTEX_LOCATION });
+if (!config.GEMINI_API_KEY) {
+  logger.warn("GEMINI_API_KEY is empty — LLM calls will fail. Get a key at https://aistudio.google.com/apikey");
+}
+
+const genai = new GoogleGenerativeAI(config.GEMINI_API_KEY);
 
 const modelFor = (tier: Tier): string => {
   switch (tier) {
-    case "pro":
-      return config.GEMINI_MODEL_PRO;
-    case "flash":
-      return config.GEMINI_MODEL_FLASH;
-    case "flash-lite":
-      return config.GEMINI_MODEL_FLASH_LITE;
+    case "pro": return config.GEMINI_MODEL_PRO;
+    case "flash": return config.GEMINI_MODEL_FLASH;
+    case "flash-lite": return config.GEMINI_MODEL_FLASH_LITE;
   }
 };
 
 const fallbackFor = (tier: Tier): Tier | null => {
   switch (tier) {
-    case "pro":
-      return "flash";
-    case "flash":
-      return "flash-lite";
-    case "flash-lite":
-      return null;
+    case "pro": return "flash";
+    case "flash": return "flash-lite";
+    case "flash-lite": return null;
   }
 };
 
@@ -40,8 +38,7 @@ export interface GenerateOptions {
   systemInstruction?: string;
   temperature?: number;
   maxOutputTokens?: number;
-  json?: boolean; // enforce JSON response via responseMimeType
-  /** Max retry attempts on the primary tier before falling back. */
+  json?: boolean;
   retries?: number;
 }
 
@@ -80,7 +77,7 @@ export async function generate<T = unknown>(opts: GenerateOptions): Promise<Gene
 
 async function invoke<T>(tier: Tier, opts: GenerateOptions): Promise<GenerateResult<T>> {
   const start = performance.now();
-  const model = vertex.getGenerativeModel({
+  const model: GenerativeModel = genai.getGenerativeModel({
     model: modelFor(tier),
     systemInstruction: opts.systemInstruction,
     generationConfig: {
@@ -90,7 +87,7 @@ async function invoke<T>(tier: Tier, opts: GenerateOptions): Promise<GenerateRes
     },
   });
   const resp = await model.generateContent(opts.prompt);
-  const text = resp.response.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
+  const text = resp.response.text();
   const latencyMs = performance.now() - start;
   const parsed = opts.json && text ? (safeJson<T>(text) as T) : undefined;
   return { tier, text, parsed, latencyMs };

@@ -2,7 +2,7 @@ import { Link, NavLink } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Scale, LogOut } from "lucide-react";
 import { Button } from "./ui/button";
-import { signInWithGoogle, signOut } from "@/lib/firebase";
+import { signOut } from "@/lib/firebase";
 import { useAuth } from "@/hooks/use-auth";
 import { cn } from "@/lib/utils";
 
@@ -38,9 +38,9 @@ export function Nav() {
               </Button>
             </>
           ) : (
-            <Button variant="default" size="sm" onClick={() => signInWithGoogle()}>
-              Sign in with Google
-            </Button>
+            <Link to="/signin">
+              <Button variant="default" size="sm">Sign in</Button>
+            </Link>
           )}
         </div>
       </div>

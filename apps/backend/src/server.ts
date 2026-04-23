@@ -1,15 +1,15 @@
-import express, { type NextFunction, type Request, type Response } from "express";
+import express, { type Application, type NextFunction, type Request, type Response } from "express";
 import cors from "cors";
 import helmet from "helmet";
 import compression from "compression";
-import pinoHttp from "pino-http";
+import { pinoHttp } from "pino-http";
 import { config } from "./config.js";
 import { logger } from "./lib/logger.js";
 import { AppError } from "./lib/errors.js";
 import { auditsRouter } from "./modules/audits/routes.js";
 import { healthCheck } from "./modules/fairness/client.js";
 
-export function createServer() {
+export function createServer(): Application {
   const app = express();
 
   app.disable("x-powered-by");
