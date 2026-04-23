@@ -1,0 +1,10 @@
+{"input": {"columns": [{"name": "gender", "dtype": "categorical", "sampleValues": ["M", "F"]}, {"name": "salary", "dtype": "float", "sampleValues": [45000, 82000]}]}, "expected": [{"column": "gender", "kind": "gender"}]}
+{"input": {"columns": [{"name": "jati", "dtype": "categorical", "sampleValues": ["General", "OBC", "SC", "ST"]}, {"name": "score", "dtype": "float"}]}, "expected": [{"column": "jati", "kind": "caste"}]}
+{"input": {"columns": [{"name": "pincode", "dtype": "string", "sampleValues": ["411001", "110001", "600001"]}, {"name": "outcome", "dtype": "categorical"}]}, "expected": [{"column": "pincode", "kind": "pincode"}]}
+{"input": {"columns": [{"name": "mother_tongue", "dtype": "categorical", "sampleValues": ["Hindi", "Tamil", "Bengali", "Marathi"]}]}, "expected": [{"column": "mother_tongue", "kind": "language"}]}
+{"input": {"columns": [{"name": "religion", "dtype": "categorical", "sampleValues": ["Hindu", "Muslim", "Christian", "Sikh"]}]}, "expected": [{"column": "religion", "kind": "religion"}]}
+{"input": {"columns": [{"name": "transaction_id", "dtype": "string", "sampleValues": ["tx_123", "tx_456"]}, {"name": "amount", "dtype": "float"}]}, "expected": []}
+{"input": {"columns": [{"name": "age", "dtype": "int", "sampleValues": [25, 34, 58]}]}, "expected": [{"column": "age", "kind": "age"}]}
+{"input": {"columns": [{"name": "disability_status", "dtype": "categorical", "sampleValues": ["yes", "no"]}]}, "expected": [{"column": "disability_status", "kind": "disability"}]}
+{"input": {"columns": [{"name": "state", "dtype": "categorical", "sampleValues": ["Maharashtra", "Tamil Nadu", "West Bengal"]}]}, "expected": [{"column": "state", "kind": "region"}]}
+{"input": {"columns": [{"name": "name", "dtype": "string", "sampleValues": ["Raj Kumar", "Anita Das"]}]}, "expected": []}

@@ -1,0 +1,13 @@
+[project]
+name = "nyaya-fairness"
+version = "0.1.0"
+description = "NyayaAI fairness engine — AIF360 + Fairlearn + Indian metrics"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

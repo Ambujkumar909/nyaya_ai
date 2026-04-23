@@ -1,0 +1,30 @@
+{
+  "name": "nyaya-ai",
+  "version": "0.1.0",
+  "private": true,
+  "description": "NyayaAI — fairness auditing platform for Indian AI systems",
+  "packageManager": "pnpm@9.12.0",
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm -r --parallel dev",
+    "dev:web": "pnpm --filter @nyaya/web dev",
+    "dev:backend": "pnpm --filter @nyaya/backend dev",
+    "dev:fairness": "cd workers/fairness && uvicorn app.main:app --reload --port 8081",
+    "build": "pnpm -r build",
+    "lint": "pnpm -r lint",
+    "test": "pnpm -r test",
+    "test:py": "cd workers/fairness && pytest -q",
+    "typecheck": "pnpm -r typecheck",
+    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md,css}\"",
+    "evals": "tsx evals/run-evals.ts",
+    "demo:adult": "tsx scripts/demo-adult.ts"
+  },
+  "devDependencies": {
+    "prettier": "^3.3.3",
+    "tsx": "^4.19.1",
+    "typescript": "^5.6.3"
+  }
+}

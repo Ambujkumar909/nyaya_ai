@@ -1,0 +1,87 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Saffron Dusk — no blue. Obsidian + saffron + emerald + crimson. */
+    --bg: 240 6% 5%;              /* #0A0A0B */
+    --bg-elevated: 240 7% 9%;     /* #131315 */
+    --bg-overlay: 240 8% 12%;     /* #1C1C20 */
+    --border: 240 4% 17%;         /* #27272A */
+    --border-strong: 240 5% 26%;  /* #3F3F46 */
+    --fg: 44 53% 93%;             /* #F5F1E8 warm cream */
+    --fg-muted: 240 5% 65%;       /* #A1A1AA */
+    --fg-subtle: 240 4% 46%;      /* #71717A */
+
+    --primary: 38 92% 50%;        /* #F59E0B saffron */
+    --primary-hover: 45 93% 57%;  /* #FBBF24 */
+    --primary-fg: 240 6% 5%;      /* obsidian on saffron */
+    --accent: 160 84% 39%;        /* #10B981 emerald */
+    --warning: 21 90% 48%;        /* #F97316 */
+    --danger: 347 77% 50%;        /* #E11D48 crimson */
+    --info: 255 92% 76%;          /* #A78BFA lavender — no blue */
+
+    --radius: 0.75rem;
+  }
+
+  html, body, #root {
+    height: 100%;
+  }
+
+  body {
+    font-feature-settings: "cv11", "ss01", "ss03";
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    background:
+      radial-gradient(1200px 600px at 20% -10%, hsl(var(--primary) / 0.08), transparent 60%),
+      radial-gradient(900px 500px at 80% 110%, hsl(var(--danger) / 0.05), transparent 60%),
+      hsl(var(--bg));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
+
+  ::selection {
+    background: hsl(var(--primary) / 0.3);
+    color: hsl(var(--fg));
+  }
+
+  :focus-visible {
+    outline: 2px solid hsl(var(--primary));
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+@layer components {
+  .glass {
+    background: hsl(var(--bg-elevated) / 0.72);
+    backdrop-filter: blur(16px) saturate(140%);
+    border: 1px solid hsl(var(--border));
+  }
+
+  .shimmer-text {
+    background: linear-gradient(
+      90deg,
+      hsl(var(--fg)) 0%,
+      hsl(var(--primary)) 50%,
+      hsl(var(--fg)) 100%
+    );
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: shimmer 3s linear infinite;
+  }
+
+  .dot-pattern {
+    background-image: radial-gradient(hsl(var(--border-strong)) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+}
